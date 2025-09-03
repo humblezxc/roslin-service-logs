@@ -1,5 +1,6 @@
-import { createSlice } from "@reduxjs/toolkit";
+import {createSlice, type PayloadAction} from "@reduxjs/toolkit";
 import type {Draft} from "../../types";
+import {defaultDraft} from "../../utils/storage.ts";
 
 interface DraftsState {
     items: Draft[];
@@ -23,6 +24,13 @@ const draftsSlice = createSlice({
         updateDraft: (state, action: PayloadAction<{ id: string; patch: Partial<Omit<Draft, "id">> }>) => {
             const d = state.items.find((x) => x.id === action.payload.id);
             if (d) Object.assign(d, action.payload.patch);
+        },
+        setDraftStatus: (state, action: PayloadAction<{ id: string; status: Draft["__status"]; savedAt?: string }>) => {
+            const d = state.items.find((x) => x.id === action.payload.id);
+            if (d) {
+                d.__status = action.payload.status;
+                if (action.payload.savedAt) d.__savedAt = action.payload.savedAt;
+            }
         },
         deleteDraft: (state, action: PayloadAction<string>) => {
             const idx = state.items.findIndex((x) => x.id === action.payload);

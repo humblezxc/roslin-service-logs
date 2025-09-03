@@ -8,6 +8,8 @@ import {useEffect} from "react";
 import {draftsActions} from "../store/slices/draftsSlice.ts";
 import type {Draft} from "../types";
 import {computeAutoEnd} from "../utils/date.ts";
+import Badge from "./ui/Badge.tsx";
+import {useAutosaveDraft} from "../hooks/autoSave.ts";
 
 export default function DraftForm() {
     const dispatch = useAppDispatch();
@@ -15,6 +17,7 @@ export default function DraftForm() {
         state.drafts.items.find((d) => d.id === state.drafts.currentId)
     );
     const all = useAppSelector((state) => state.drafts.items);
+    const { triggerSave } = useAutosaveDraft();
 
     useEffect(() => {
         if (!current) return;
@@ -36,12 +39,16 @@ export default function DraftForm() {
 
     const setField = <K extends keyof Draft>(key: K, value: Draft[K]) => {
         dispatch(draftsActions.updateDraft({ id: current.id, patch: { [key]: value } as Partial<Draft> }));
+        triggerSave(current.id);
     };
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-6">
-                <h2 className="text-xl font-semibold">Draft form</h2>
+                <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-semibold">Draft form</h2>
+                    <Badge current={current} />
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="providerId">Provider ID *</Label>
