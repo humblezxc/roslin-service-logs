@@ -1,5 +1,8 @@
 import DraftForm from "./components/DraftForm.tsx";
 import Header from "./components/ui/Header.tsx";
+import {useEffect} from "react";
+import {useAppDispatch, useAppSelector} from "./hooks/redux.ts";
+import {draftsActions} from "./store/slices/draftsSlice.ts";
 
 function App() {
     const dispatch = useAppDispatch();
