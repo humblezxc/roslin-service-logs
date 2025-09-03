@@ -1,14 +1,8 @@
 import Button from "./Button.tsx";
-import {useEffect, useState} from "react";
+import useTheme from "../../hooks/theme.ts";
 
 export default function Header() {
-    const [dark, setDark] = useState(false);
-
-    useEffect(() => {
-        const root = document.documentElement;
-        if (dark) root.classList.add("dark");
-        else root.classList.remove("dark");
-    }, [dark]);
+    const { isDark, toggle } = useTheme();
 
     return (
         <header className="flex items-center justify-between py-6">
@@ -17,7 +11,7 @@ export default function Header() {
                 <p className="text-lg">React · Redux Toolkit · Tailwind · TypeScript</p>
             </div>
             <div className="flex items-center gap-2">
-                <Button variant="outline" onClick={() => setDark((x) => !x)}>{dark ? "Light" : "Dark"} mode</Button>
+                <Button variant="outline" onClick={toggle}>{isDark ? "Light" : "Dark"} mode</Button>
             </div>
         </header>
     )
