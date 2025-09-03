@@ -9,6 +9,7 @@ import {useAutosaveDraft} from "../hooks/autoSave.ts";
 import {logsActions} from "../store/slices/logsSlice.ts";
 import store from "../store/store.ts";
 import Form from "./ui/Form.tsx";
+import {Text} from "@radix-ui/themes";
 
 export default function DraftForm() {
     const dispatch = useAppDispatch();
@@ -91,7 +92,7 @@ export default function DraftForm() {
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
                     <h3 className="font-semibold">Drafts</h3>
-                    <span className="text-xs">Auto-saved locally</span>
+                    <Text className="text-xs">Auto-saved locally</Text>
                 </div>
                 <ul className="space-y-2">
                     {all.map((d) => (

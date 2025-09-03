@@ -3,6 +3,7 @@ import TextInput from "./Input";
 import SelectType from "./SelectType";
 import TextArea from "./TextArea";
 import type { ServiceType, ISODate } from "../../types";
+import { Text } from "@radix-ui/themes";
 
 type CommonFields = {
     providerId: string;
@@ -84,7 +85,7 @@ export default function LogFields<V extends CommonFields>({
             <div className="flex flex-col gap-2">
                 <Label>End Date *</Label>
                 <TextInput type="date" value={values.endDate} onChange={onChange("endDate")} />
-                {showDescriptionHint && <p className="text-xs">End date auto-keeps +1 day after start date.</p>}
+                {showDescriptionHint && <Text className="text-xs">End date auto-keeps +1 day after start date.</Text>}
             </div>
 
             <div className="md:col-span-2 flex flex-col gap-2">
