@@ -1,8 +1,13 @@
 import Label from "./ui/Label.tsx";
 import TextInput from "./ui/Input.tsx";
 import Button from "./ui/Button.tsx";
+import {useAppDispatch, useAppSelector} from "../hooks/redux.ts";
+import {logsActions} from "../store/slices/logsSlice.ts";
 
 export default function LogsTable() {
+    const logs = useAppSelector(state => state.logs.items);
+    const dispatch = useAppDispatch();
+
     return (
         <>
             <div className="flex flex-wrap gap-3 items-end">
@@ -13,7 +18,7 @@ export default function LogsTable() {
                 <div className="w-[200px]">
                     <Label>Type</Label>
                     <select
-                        className="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white/80 dark:bg-gray-900/60 px-3 py-2"
+                        className="w-full rounded-lg shadow-sm border border-gray-300 dark:border-grey  bg-white/80 dark:bg-grey-light px-3 py-2"
                     >
                         <option value="">(any)</option>
                         <option value="planned">planned</option>
@@ -35,7 +40,7 @@ export default function LogsTable() {
 
             <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-grey-light">
                 <table className="min-w-full text-sm">
-                    <thead className="bg-gray-50 dark:bg-gray-800/60">
+                    <thead className="bg-gray-50 dark:bg-grey-light">
                     <tr className="text-left">
                         <th className="p-3">Provider</th>
                         <th className="p-3">Order</th>
@@ -50,6 +55,30 @@ export default function LogsTable() {
                     </tr>
                     </thead>
                     <tbody>
+                    {logs.map((l) => (
+                        <tr key={l.id} className="border-t border-gray-100 dark:border-gray-800">
+                            <td className="p-3 font-medium">{l.providerId}</td>
+                            <td className="p-3">{l.serviceOrder}</td>
+                            <td className="p-3">{l.carId}</td>
+                            <td className="p-3">{l.odometer ?? "—"}</td>
+                            <td className="p-3">{l.engineHours ?? "—"}</td>
+                            <td className="p-3 whitespace-nowrap">{l.startDate}</td>
+                            <td className="p-3 whitespace-nowrap">{l.endDate}</td>
+                            <td className="p-3 capitalize">{l.type}</td>
+                            <td className="p-3 max-w-[320px] truncate" title={l.serviceDescription}>{l.serviceDescription}</td>
+                            <td className="p-3">
+                                <div className="flex gap-2">
+                                    <Button variant="outline">Edit</Button>
+                                    <Button variant="danger" onClick={() => dispatch(logsActions.deleteLog(l.id))}>Delete</Button>
+                                </div>
+                            </td>
+                        </tr>
+                    ))}
+                    {logs.length === 0 && (
+                        <tr>
+                            <td colSpan={10} className="p-6 text-center">No logs to show.</td>
+                        </tr>
+                    )}
                     </tbody>
                 </table>
             </div>

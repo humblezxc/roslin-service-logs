@@ -10,6 +10,8 @@ import type {Draft} from "../types";
 import {computeAutoEnd} from "../utils/date.ts";
 import Badge from "./ui/Badge.tsx";
 import {useAutosaveDraft} from "../hooks/autoSave.ts";
+import {logsActions} from "../store/slices/logsSlice.ts";
+import store from "../store/store.ts";
 
 export default function DraftForm() {
     const dispatch = useAppDispatch();
@@ -93,7 +95,38 @@ export default function DraftForm() {
                     <Button onClick={() => dispatch(draftsActions.createDraft(undefined))}>Create Draft</Button>
                     <Button variant="danger" onClick={() => current && dispatch(draftsActions.deleteDraft(current.id))}>Delete Draft</Button>
                     <Button variant="outline" onClick={() => dispatch(draftsActions.clearDrafts())}>Clear All Drafts</Button>
-                    <Button>Create Service Log</Button>
+                    <Button
+                        onClick={() => {
+                            const required: Array<[string, string]> = [
+                                ["Provider ID", current.providerId],
+                                ["Service Order", current.serviceOrder],
+                                ["Car ID", current.carId],
+                                ["Start Date", current.startDate],
+                                ["End Date", current.endDate],
+                                ["Type", current.type],
+                                ["Description", current.serviceDescription],
+                            ];
+                            const missing = required.filter(([, v]) => !v || String(v).trim() === "");
+                            if (missing.length) {
+                                alert("Please fill required fields: " + missing.map(([n]) => n).join(", "));
+                                return;
+                            }
+                            store.dispatch(
+                                logsActions.createLog({
+                                    providerId: current.providerId.trim(),
+                                    serviceOrder: current.serviceOrder.trim(),
+                                    carId: current.carId.trim(),
+                                    odometer: current.odometer ?? null,
+                                    engineHours: current.engineHours ?? null,
+                                    startDate: current.startDate,
+                                    endDate: current.endDate,
+                                    type: current.type,
+                                    serviceDescription: current.serviceDescription.trim(),
+                                })
+                            );
+                            dispatch(draftsActions.deleteDraft(current.id));
+                        }}
+                    >Create Service Log</Button>
                 </div>
             </div>
             <div className="space-y-3">
