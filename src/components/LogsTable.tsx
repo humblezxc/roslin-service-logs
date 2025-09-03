@@ -8,6 +8,7 @@ import {useMemo, useState} from "react";
 import EditLogForm from "./EditLogForm.tsx";
 import type {ISODate, ServiceType} from "../types";
 import {filterLogs} from "../utils/filters.ts";
+import Select, {type Option} from "./ui/Select.tsx";
 
 export default function LogsTable() {
     const logs = useAppSelector(state => state.logs.items);
@@ -23,6 +24,13 @@ export default function LogsTable() {
     const [editId, setEditId] = useState<string | null>(null);
     const editing = logs.find((l) => l.id === editId);
 
+    const typeOptions: Option<string>[] = [
+        { value: "", label: "(any)", className: "dark:bg-black" },
+        { value: "planned", label: "planned", className: "dark:bg-black" },
+        { value: "unplanned", label: "unplanned", className: "dark:bg-black" },
+        { value: "emergency", label: "emergency", className: "dark:bg-black" },
+    ];
+    
     return (
         <>
             <div className="flex flex-wrap gap-3 items-end">
@@ -32,16 +40,11 @@ export default function LogsTable() {
                 </div>
                 <div className="w-[200px] flex flex-col gap-2">
                     <Label>Type</Label>
-                    <select
-                        className="w-full rounded-lg shadow-sm border border-gray-300 dark:border-grey  bg-white/80 dark:bg-grey-light px-3 py-2"
+                    <Select
+                        options={typeOptions}
                         value={type || ""}
-                        onChange={(e) => setType((e.target.value || "") as ServiceType | "")}
-                    >
-                        <option value="">(any)</option>
-                        <option value="planned">planned</option>
-                        <option value="unplanned">unplanned</option>
-                        <option value="emergency">emergency</option>
-                    </select>
+                        onChange={(v) => setType((v as never) as ServiceType | "")}
+                    />
                 </div>
                 <div className="flex flex-col gap-2">
                     <Label>Start from</Label>
