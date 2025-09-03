@@ -2,6 +2,12 @@ import DraftForm from "./components/DraftForm.tsx";
 import Header from "./components/ui/Header.tsx";
 
 function App() {
+    const dispatch = useAppDispatch();
+    const draftsCount = useAppSelector(state => state.drafts.items.length);
+
+    useEffect(() => {
+        if (draftsCount === 0) dispatch(draftsActions.createDraft(undefined));
+    }, [draftsCount, dispatch]);
 
   return (
       <div className="min-h-screen w-full bg-gradient-to-br from-gray-50 to-white dark:from-bg-dark dark:to-bg-dark text-bg-dark dark:text-white">
