@@ -41,7 +41,7 @@ export default function LogsTable() {
                     <TextInput type="date" />
                 </div>
                 <div className="grow" />
-                <Button variant="outline">Clear All Logs</Button>
+                <Button variant="outline" onClick={() => dispatch(logsActions.clearLogs())}>Clear All Logs</Button>
             </div>
 
             <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-grey-light">

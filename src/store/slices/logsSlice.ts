@@ -27,6 +27,9 @@ const logsSlice = createSlice({
             const idx = state.items.findIndex((x) => x.id === action.payload);
             if (idx >= 0) state.items.splice(idx, 1);
         },
+        clearLogs: (state) => {
+            state.items = [];
+        },
     },
 });
 
