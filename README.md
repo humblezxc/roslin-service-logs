@@ -1,6 +1,6 @@
 # roslin-service-logs task
 
-Service Logs Manager Application built with **React**, **TypeScript**, **Redux ToolKit**, and **Tailwind CSS**.
+Service Logs Manager Application built with **React**, **TypeScript**, **Redux ToolKit**, **Radix UI**, and **Tailwind CSS**.
 
 ## Installation
 
