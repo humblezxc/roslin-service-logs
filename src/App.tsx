@@ -1,3 +1,4 @@
+import DraftForm from "./components/DraftForm.tsx";
 import Header from "./components/ui/Header.tsx";
 
 function App() {
@@ -8,6 +9,7 @@ function App() {
               <Header />
               <main>
                   <section className="space-y-4">
+                      <DraftForm />
                   </section>
               </main>
           </div>
