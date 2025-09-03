@@ -3,10 +3,16 @@ import TextInput from "./ui/Input.tsx";
 import Button from "./ui/Button.tsx";
 import {useAppDispatch, useAppSelector} from "../hooks/redux.ts";
 import {logsActions} from "../store/slices/logsSlice.ts";
+import Modal from "./Modal.tsx";
+import {useState} from "react";
+import EditLogForm from "./EditLogForm.tsx";
 
 export default function LogsTable() {
     const logs = useAppSelector(state => state.logs.items);
     const dispatch = useAppDispatch();
+
+    const [editId, setEditId] = useState<string | null>(null);
+    const editing = logs.find((l) => l.id === editId);
 
     return (
         <>
@@ -68,7 +74,7 @@ export default function LogsTable() {
                             <td className="p-3 max-w-[320px] truncate" title={l.serviceDescription}>{l.serviceDescription}</td>
                             <td className="p-3">
                                 <div className="flex gap-2">
-                                    <Button variant="outline">Edit</Button>
+                                    <Button variant="outline" onClick={() => setEditId(l.id)}>Edit</Button>
                                     <Button variant="danger" onClick={() => dispatch(logsActions.deleteLog(l.id))}>Delete</Button>
                                 </div>
                             </td>
@@ -82,6 +88,9 @@ export default function LogsTable() {
                     </tbody>
                 </table>
             </div>
+            <Modal open={!!editId} onClose={() => setEditId(null)} title="Edit Service Log">
+                {editing && <EditLogForm log={editing} onClose={() => setEditId(null)} />}
+            </Modal>
         </>
     );
 }

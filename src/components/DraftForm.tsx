@@ -1,7 +1,3 @@
-import Label from "./ui/Label.tsx";
-import TextInput from "./ui/Input.tsx";
-import SelectType from "./ui/SelectType.tsx";
-import TextArea from "./ui/TextArea.tsx";
 import Button from "./ui/Button.tsx";
 import {useAppDispatch, useAppSelector} from "../hooks/redux.ts";
 import {useEffect} from "react";
@@ -12,6 +8,7 @@ import Badge from "./ui/Badge.tsx";
 import {useAutosaveDraft} from "../hooks/autoSave.ts";
 import {logsActions} from "../store/slices/logsSlice.ts";
 import store from "../store/store.ts";
+import Form from "./ui/Form.tsx";
 
 export default function DraftForm() {
     const dispatch = useAppDispatch();
@@ -51,47 +48,9 @@ export default function DraftForm() {
                     <h2 className="text-xl font-semibold">Draft form</h2>
                     <Badge current={current} />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="providerId">Provider ID *</Label>
-                        <TextInput id="providerId" required value={current.providerId} onChange={(e) => setField("providerId", e.target.value)} />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="serviceOrder">Service Order *</Label>
-                        <TextInput id="serviceOrder" required value={current.serviceOrder} onChange={(e) => setField("serviceOrder", e.target.value)} />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="carId">Car ID *</Label>
-                        <TextInput id="carId" required value={current.carId} onChange={(e) => setField("carId", e.target.value)} />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="odometer">Odometer (mi)</Label>
-                        <TextInput id="odometer" type="number" inputMode="numeric" value={current.odometer ?? ""} onChange={(e) => setField("odometer", e.target.value === "" ? null : Number(e.target.value))} />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="engineHours">Engine Hours</Label>
-                        <TextInput id="engineHours" type="number" inputMode="numeric" value={current.engineHours ?? ""} onChange={(e) => setField("engineHours", e.target.value === "" ? null : Number(e.target.value))} />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="type">Type *</Label>
-                        <SelectType value={current.type} onValueChange={(v) => setField("type", v)} />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="startDate">Start Date *</Label>
-                        <TextInput id="startDate" type="date" value={current.startDate} onChange={(e) => setField("startDate", e.target.value)} />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="endDate">End Date *</Label>
-                        <TextInput id="endDate" type="date" value={current.endDate} onChange={(e) => setField("endDate", e.target.value)} />
-                        <p className="text-xs">End date auto-keeps +1 day after start date.</p>
-                    </div>
-                    <div className="md:col-span-2 flex flex-col gap-2">
-                        <Label htmlFor="serviceDescription">Service Description *</Label>
-                        <TextArea id="serviceDescription" value={current.serviceDescription} onChange={(e) => setField("serviceDescription", e.target.value)} />
-                    </div>
-                </div>
+                <Form values={current} setField={setField} showDescriptionHint />
 
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap justify-between gap-3">
                     <Button onClick={() => dispatch(draftsActions.createDraft(undefined))}>Create Draft</Button>
                     <Button variant="danger" onClick={() => current && dispatch(draftsActions.deleteDraft(current.id))}>Delete Draft</Button>
                     <Button variant="outline" onClick={() => dispatch(draftsActions.clearDrafts())}>Clear All Drafts</Button>
