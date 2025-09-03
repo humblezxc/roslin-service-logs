@@ -4,12 +4,21 @@ import Button from "./ui/Button.tsx";
 import {useAppDispatch, useAppSelector} from "../hooks/redux.ts";
 import {logsActions} from "../store/slices/logsSlice.ts";
 import Modal from "./Modal.tsx";
-import {useState} from "react";
+import {useMemo, useState} from "react";
 import EditLogForm from "./EditLogForm.tsx";
+import type {ISODate, ServiceType} from "../types";
+import {filterLogs} from "../utils/filters.ts";
 
 export default function LogsTable() {
     const logs = useAppSelector(state => state.logs.items);
     const dispatch = useAppDispatch();
+
+    const [q, setQ] = useState("");
+    const [type, setType] = useState<ServiceType | "">("");
+    const [from, setFrom] = useState<ISODate | "">("");
+    const [to, setTo] = useState<ISODate | "">("");
+
+    const filtered = useMemo(() => filterLogs(logs, q, type, from, to), [logs, q, type, from, to]);
 
     const [editId, setEditId] = useState<string | null>(null);
     const editing = logs.find((l) => l.id === editId);
@@ -17,14 +26,16 @@ export default function LogsTable() {
     return (
         <>
             <div className="flex flex-wrap gap-3 items-end">
-                <div className="grow min-w-[220px]">
+                <div className="grow min-w-[220px] flex flex-col gap-2">
                     <Label>Search</Label>
-                    <TextInput placeholder="provider, order, car, description…" />
+                    <TextInput placeholder="provider, order, car, description…" value={q} onChange={(e) => setQ(e.target.value)} />
                 </div>
-                <div className="w-[200px]">
+                <div className="w-[200px] flex flex-col gap-2">
                     <Label>Type</Label>
                     <select
                         className="w-full rounded-lg shadow-sm border border-gray-300 dark:border-grey  bg-white/80 dark:bg-grey-light px-3 py-2"
+                        value={type || ""}
+                        onChange={(e) => setType((e.target.value || "") as ServiceType | "")}
                     >
                         <option value="">(any)</option>
                         <option value="planned">planned</option>
@@ -32,13 +43,13 @@ export default function LogsTable() {
                         <option value="emergency">emergency</option>
                     </select>
                 </div>
-                <div>
+                <div className="flex flex-col gap-2">
                     <Label>Start from</Label>
-                    <TextInput type="date" />
+                    <TextInput type="date" value={from} onChange={(e) => setFrom(e.target.value as ISODate)} />
                 </div>
-                <div>
+                <div className="flex flex-col gap-2">
                     <Label>Start to</Label>
-                    <TextInput type="date" />
+                    <TextInput type="date" value={to} onChange={(e) => setTo(e.target.value as ISODate)} />
                 </div>
                 <div className="grow" />
                 <Button variant="outline" onClick={() => dispatch(logsActions.clearLogs())}>Clear All Logs</Button>
@@ -61,7 +72,7 @@ export default function LogsTable() {
                     </tr>
                     </thead>
                     <tbody>
-                    {logs.map((l) => (
+                    {filtered.map((l) => (
                         <tr key={l.id} className="border-t border-gray-100 dark:border-gray-800">
                             <td className="p-3 font-medium">{l.providerId}</td>
                             <td className="p-3">{l.serviceOrder}</td>
@@ -80,7 +91,7 @@ export default function LogsTable() {
                             </td>
                         </tr>
                     ))}
-                    {logs.length === 0 && (
+                    {filtered.length === 0 && (
                         <tr>
                             <td colSpan={10} className="p-6 text-center">No logs to show.</td>
                         </tr>
