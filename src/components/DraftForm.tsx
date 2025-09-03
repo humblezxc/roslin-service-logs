@@ -14,6 +14,7 @@ export default function DraftForm() {
     const current = useAppSelector((state) =>
         state.drafts.items.find((d) => d.id === state.drafts.currentId)
     );
+    const all = useAppSelector((state) => state.drafts.items);
 
     useEffect(() => {
         if (!current) return;
@@ -82,11 +83,42 @@ export default function DraftForm() {
                 </div>
 
                 <div className="flex flex-wrap gap-3">
-                    <Button>Create Draft</Button>
-                    <Button variant="danger">Delete Draft</Button>
-                    <Button variant="outline">Clear All Drafts</Button>
+                    <Button onClick={() => dispatch(draftsActions.createDraft(undefined))}>Create Draft</Button>
+                    <Button variant="danger" onClick={() => current && dispatch(draftsActions.deleteDraft(current.id))}>Delete Draft</Button>
+                    <Button variant="outline" onClick={() => dispatch(draftsActions.clearDrafts())}>Clear All Drafts</Button>
                     <Button>Create Service Log</Button>
                 </div>
+            </div>
+            <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                    <h3 className="font-semibold">Drafts</h3>
+                    <span className="text-xs">Auto-saved locally</span>
+                </div>
+                <ul className="space-y-2">
+                    {all.map((d) => (
+                        <li
+                            key={d.id}
+                            className={`rounded-xl border p-3 flex items-center shadow-sm justify-between gap-3 cursor-pointer transition hover:shadow-sm ${
+                                d.id === (current?.id ?? "")
+                                    ? "border-indigo-400 bg-indigo-50/50 dark:bg-grey-light"
+                                    : "border-gray-200 dark:border-grey bg-white/60 dark:bg-grey-light"
+                            }`}
+                            onClick={() => dispatch(draftsActions.setCurrentDraft(d.id))}
+                        >
+                            <div className="min-w-0">
+                                <div className="text-sm font-medium truncate">{d.serviceOrder || "(no service order yet)"}</div>
+                                <div className="text-xs truncate">{d.providerId || "(providerId)"} · {d.startDate} → {d.endDate}</div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                {d.__status === "saved" && <span title="Saved" className="h-2.5 w-2.5 rounded-full bg-emerald-500" />}
+                                {d.__status === "saving" && <span title="Saving…" className="h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse" />}
+                            </div>
+                        </li>
+                    ))}
+                    {all.length === 0 && (
+                        <li className="text-sm">No drafts yet. Click “Create Draft”.</li>
+                    )}
+                </ul>
             </div>
         </div>
     );
